@@ -215,8 +215,9 @@ footer{color:var(--dim);font-size:12px;text-align:center;padding:24px 0 40px}
     <div>
       <section class="card" id="dosyalar">
         <h2><span class="n">01</span>Dosyalar ve adetler</h2>
-        <div class="gscale"><div><b>Üretim türü</b><small>Foreks ve alüminyum baskısız kesimdir; plakadan kesilir</small></div><div class="rt" id="fxSel"><button data-f="0">Folyo baskı</button><button data-f="1">Foreks</button><button data-f="2">Alüminyum</button></div></div>
+        <div class="gscale"><div><b>Üretim türü</b><small>Branda rulodan basılır (200 / 250 / 320 cm). Foreks ve alüminyum baskısız kesimdir; plakadan kesilir</small></div><div class="rt" id="fxSel"><button data-f="0">Folyo baskı</button><button data-f="3">Branda baskı</button><button data-f="1">Foreks</button><button data-f="2">Alüminyum</button></div></div>
         <div class="gscale dup" id="dupBox"><div><b>Çift Yüz · foreks</b><small>Ön + arka yüz folyosu; arka yerleşim aynalı, plaka tek kesim</small></div><div class="rt" id="dupSel"><button data-d="0">Kapalı</button><button data-d="1">Çift Yüz</button></div></div>
+        <div class="gscale hidden" id="brBox"><div><b>Panel bindirme payı · branda</b><small>320 cm ruloya sığmayan iş panellere bölünür; paneller bu kadar üst üste biner (kaynak payı)</small></div><div style="display:flex;align-items:center;gap:6px"><input type="number" min="0" step="0.5" id="brOv" style="width:80px"> <span style="color:var(--dim);font-size:12px">cm</span></div></div>
         <div class="gscale"><div><b>Tüm dosyaların ölçeği</b><small>1:10 seçilirse yüklenen her şey 10 kat büyütülür</small></div><div class="rt" id="gRatio"><button data-g="1">1:1</button><button data-g="10">1:10</button></div></div>
         <label class="drop" id="drop">
           <input type="file" id="fileIn" accept=".pdf,.ai,application/pdf,application/postscript,application/illustrator" multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
@@ -249,7 +250,7 @@ footer{color:var(--dim);font-size:12px;text-align:center;padding:24px 0 40px}
           <div id="artikTbl" class="hidden"><table style="margin-top:8px"><thead><tr><th>En (cm)</th><th>Boy (cm)</th><th>Adet</th><th>Kullanım</th><th></th></tr></thead><tbody id="artikRows"></tbody></table></div>
           <small id="artikNote">Parça eklenmezse standart sistem (folyo rulo) çalışır. Eklenen ve baskıya uygun parça varsa işler bu parçalara yerleşir; her parça kendi ölçüsünde baskı + kesim sayfası olur (folyo parçaya kaplanır, Qcut register ile kesilir).</small>
         </div>
-        <div class="f full" id="rollBox" style="margin-top:12px"><span>Folyo baskı arkası gri · rulo eni sistem tarafından seçilir</span><div id="rollCmp"></div></div>
+        <div class="f full" id="rollBox" style="margin-top:12px"><span id="rollLbl">Folyo baskı arkası gri · rulo eni sistem tarafından seçilir</span><div id="rollCmp"></div></div>
         <div class="prod" id="prodSum"></div>
         <div class="f full" id="subBox" style="margin-top:12px"><span>Uygulama zemini (önizlemede en arkada gösterilir)</span>
           <div class="seg" id="segSub"><button data-v="none">Yok · yalnız folyo</button><button data-v="foreks">Foreks 156 × 305</button></div></div>
@@ -276,7 +277,7 @@ footer{color:var(--dim);font-size:12px;text-align:center;padding:24px 0 40px}
         <div class="sheets" id="sheets"></div>
         <div class="stage" id="stage"><div class="empty" id="empty"><b>Dosyanı yükleyerek başla.</b>Baskı ve kesim aynı yerleşimi kullanır.</div><canvas id="cv" class="hidden"></canvas></div>
         <div class="bar" id="bar"><i></i></div>
-        <div class="legend"><span><span class="swatch" style="background:var(--cut)"></span>Kesim</span><span><span class="swatch" style="background:#d9dbe0"></span>Folyo</span><span><span class="swatch" style="background:#fff"></span>Baskı alanı</span><span><span class="swatch" style="background:#3a7bff;opacity:.6"></span>Yerleşim sınırı</span><span><span class="swatch" style="background:#000;border:1px solid #555"></span>Register</span></div>
+        <div class="legend"><span><span class="swatch" style="background:var(--cut)"></span>Kesim</span><span><span class="swatch" style="background:#d9dbe0"></span><span id="lgMed">Folyo</span></span><span><span class="swatch" style="background:#fff"></span>Baskı alanı</span><span><span class="swatch" style="background:#3a7bff;opacity:.6"></span>Yerleşim sınırı</span><span><span class="swatch" style="background:#000;border:1px solid #555"></span>Register</span></div>
         <div class="stats" id="stats"></div>
         <div class="warns" id="warns"></div>
       </section>
@@ -322,12 +323,13 @@ const DEFAULTS = {
   cutMode: 'shape', bleed: 3, cutSource: 'cut', hideLines: true, gapMode: 'auto', gapUnverified: 4, gapManual: 0,
   regOn: true, regProfile: 'qcut', regDia: 6, regEdge: 5, regClear: 1, regMaxGap: 800, regPair: 46.28, feed: 'BR',
   cutWidth: 0.25, jobName: '', jobNameOn: false, gRatio: 1, panelOn: true, overlap: 0, substrate: 'none', duplex: false,
+  branda: false, brOverlap: 5, // Branda baskı: rulo 200/250/320 cm, panel bindirme payı cm
   splitParts: false, alu: false, aluThk: 1, aluMethod: 'cnc', aluGap: 20,
   fx: false, fxW: 156, fxL: 305, fxGap: 10, fxEdge: 10 // Foreks kesim (baskısız): plaka cm, parça arası ve kenar payı mm
 };
 const FIXED = { ...DEFAULTS }; delete FIXED.gRatio; delete FIXED.substrate; delete FIXED.duplex;
 // Ana site (engine.mjs) malzeme listesi: [kod, ad, rulo enleri cm, birim fiyat]
-const MATERIALS = [['folyo-arkasi-gri','Folyo baskı arkası gri',[105,126,137,152],164],['seffaf-folyo','Şeffaf folyo',[105],182],['kumlu-folyo-baski','Kumlu folyo baskı',[126,152],232],['kumlu-folyo-kesim','Kumlu folyo kesim',[126,152],211],['ultra-clear','Ultra Clear',[105],307],['cast-3m','3M Cast',[137],784],['yari-cast-3m','3M yarı Cast',[137],406],['reflektif','Reflektif',[126],354],['one-way-vision','One Way Vision',[105,152],177],['oracal-renk','Oracal renk folyosu',[126],250],['lumen-folyo','Lümen folyo',[126],647],['baskes-folyo','Baskes folyo',[105,126,137,152],230]];
+const MATERIALS = [['folyo-arkasi-gri','Folyo baskı arkası gri',[105,126,137,152],164],['seffaf-folyo','Şeffaf folyo',[105],182],['kumlu-folyo-baski','Kumlu folyo baskı',[126,152],232],['kumlu-folyo-kesim','Kumlu folyo kesim',[126,152],211],['ultra-clear','Ultra Clear',[105],307],['cast-3m','3M Cast',[137],784],['yari-cast-3m','3M yarı Cast',[137],406],['reflektif','Reflektif',[126],354],['one-way-vision','One Way Vision',[105,152],177],['oracal-renk','Oracal renk folyosu',[126],250],['lumen-folyo','Lümen folyo',[126],647],['baskes-folyo','Baskes folyo',[105,126,137,152],230],['branda','Branda',[200,250,320],0]];
 
 const LS = { get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch {} } };
 let S = { ...DEFAULTS, ...(JSON.parse(LS.get('nest.settings.v3') || '{}')), ...FIXED }; // FIXED: fx kapalı ve plaka 156×305 ile açılır (unutulan mod yeni işi etkilemez)
@@ -866,7 +868,9 @@ function rotationsFor(it) {
   const set = new Set([0, 90, 180, 270, best, best + 90, best + 180, best + 270].map(a => ((a % 360) + 360) % 360));
   return g._angles = [...set];
 }
-function curMat() { return MATERIALS.find(m => m[0] === S.material) || MATERIALS[0] }
+function curMat() { return MATERIALS.find(m => m[0] === (S.branda ? 'branda' : S.material)) || MATERIALS[0] }
+function medN() { return S.branda ? 'branda' : 'folyo' }
+function medT() { return S.branda ? 'Branda' : 'Folyo' }
 function mediaDims(roll = S.roll) {
   const regZone = S.regEdge + S.regDia / 2 + S.regClear;
   const side = Math.max(S.sideMargin, regZone), head = Math.max(S.headMargin, regZone);
@@ -877,7 +881,7 @@ function renderMedia() {
   const f = v => (v / 10).toLocaleString('tr-TR', { maximumFractionDigits: 2 });
   const cmp = layout && layout.cmp || [];
   const sel = layout ? layout.md.rollCm : null; const nf = (v, d = 2) => v.toLocaleString('tr-TR', { maximumFractionDigits: d });
-  $('#rollCmp').innerHTML = `<table class="cmpT"><tr><th>Folyo eni</th><th>Baskı eni</th><th>Boy</th><th>Folyo</th><th></th></tr>` + curMat()[2].map(w => {
+  $('#rollCmp').innerHTML = `<table class="cmpT"><tr><th>${medT()} eni</th><th>Baskı eni</th><th>Boy</th><th>${medT()}</th><th></th></tr>` + curMat()[2].map(w => {
     const c = cmp.find(x => x.w === w);
     return `<tr class="${sel === w ? 'sel' : ''}"><td>${w} cm</td><td>${f(w * 10 - S.pay)} cm</td><td>${c ? (c.ok ? nf(c.len / 1000) + ' m' : 'sığmıyor') : '–'}</td><td>${c && c.ok ? nf(c.m2) + ' m²' : '–'}</td><td>${sel === w ? '✓ seçildi' : ''}</td></tr>`;
   }).join('') + `</table>`;
@@ -887,7 +891,7 @@ function renderMedia() {
     return;
   }
   const md = layout ? layout.md : mediaDims();
-  $('#prodSum').innerHTML = `${layout ? 'Seçilen rulo' : 'Varsayılan rulo'} <b>${md.rollCm} cm</b> → baskı eni <b>${f(md.W)} cm</b> (4 cm makine payı) · yerleşim eni <b>${f(md.usableW)} cm</b><br>Kenar payı ${f(md.side)} cm · sayfa boyu en fazla <b>${f(md.L)} cm</b>${layout ? ' · en az folyo harcayan en seçildi' : ''}`;
+  $('#prodSum').innerHTML = `${layout ? 'Seçilen rulo' : 'Varsayılan rulo'} <b>${md.rollCm} cm</b> → baskı eni <b>${f(md.W)} cm</b> (4 cm makine payı) · yerleşim eni <b>${f(md.usableW)} cm</b><br>Kenar payı ${f(md.side)} cm · sayfa boyu en fazla <b>${f(md.L)} cm</b>${layout ? ` · en az ${medN()} harcayan en seçildi` : ''}${S.branda ? `<br>Branda · sığmayan iş panele bölünür, bindirme payı <b>${fmtCm(S.brOverlap * 10)} cm</b>` : ''}`;
 }
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function sortInst(inst, mode, seed) {
@@ -1535,8 +1539,49 @@ function contourSplit(it, g, md) {
   const warn = `${it.name}: ${parts.length} parçaya bölündü (${ek}).`;
   return it._ctr = { key, parts, warns: [warn] };
 }
+// Branda: ruloya sığmayan dikdörtgen iş bindirme paylı eşit panellere bölünür. Paneller kesim ölçüsünde ov kadar üst üste biner (kaynak payı).
+function overlapPanels(it, g, md) {
+  const ov = S.brOverlap * 10, off = S.bleed;
+  const key = [g.key, md.usableW.toFixed(2), md.maxUsableL.toFixed(2), g.gap, ov, off].join('|');
+  if (it._ovp && it._ovp.key === key) return it._ovp;
+  const fail = { key, parts: null };
+  const cb = subsBBox(g.cut), W = (cb[2] - cb[0]) * g.s / PT, H = (cb[3] - cb[1]) * g.s / PT;
+  if (Math.abs(cutAreaMm(g) - W * H) > W * H * 0.002) return it._ovp = fail; // yalnız dikdörtgen kesim
+  const UW = md.usableW - g.gap - 2 * off - 1, ML = md.maxUsableL - g.gap - 2 * off - 1;
+  if (UW <= ov + 10 || ML <= ov + 10) return it._ovp = fail;
+  const plan = (w, h, across) => {
+    const nx = Math.max(1, Math.ceil((w - ov) / (UW - ov))), ny = Math.max(1, Math.ceil((h - ov) / (ML - ov)));
+    const pw = (w + (nx - 1) * ov) / nx + 2 * off, ph = (h + (ny - 1) * ov) / ny + 2 * off, n = nx * ny;
+    const perRow = Math.max(1, Math.floor((md.usableW + g.gap) / (pw + g.gap))), rowsPerSheet = Math.max(1, Math.floor((md.maxUsableL + g.gap) / (ph + g.gap)));
+    const rows = Math.ceil(n / perRow), sheets = Math.ceil(rows / rowsPerSheet);
+    return { nx, ny, n, across, len: rows * (ph + g.gap) + sheets * 2 * md.head };
+  };
+  let best = plan(W, H, false);
+  { const b = plan(H, W, true); if (b.len < best.len - 1 || (Math.abs(b.len - best.len) <= 1 && b.n < best.n)) best = b; }
+  const nxP = best.across ? best.ny : best.nx, nyP = best.across ? best.nx : best.ny;
+  const cw = cb[2] - cb[0], ch = cb[3] - cb[1], ovPt = ov * PT / g.s;
+  const pw = (cw + (nxP - 1) * ovPt) / nxP, ph = (ch + (nyP - 1) * ovPt) / nyP;
+  const parts = []; let k = 0;
+  for (let j = nyP - 1; j >= 0; j--) for (let i = 0; i < nxP; i++) {
+    const x0 = cb[0] + i * (pw - ovPt), y0 = cb[1] + j * (ph - ovPt);
+    const r = [x0, y0, Math.min(cb[2], x0 + pw), Math.min(cb[3], y0 + ph)];
+    const pt = Object.create(it); k++;
+    pt.name = `${it.name} · P${k}`; pt.panel = { k, n: nxP * nyP, col: i + 1, row: nyP - j };
+    pt.rotate = true; pt.ekYeri = `bindirme ${fmtCm(ov)} cm`;
+    pt.geom = geomFromCut(it, g, rectSubs(r), r); pt.geom.key = g.key + '|o' + k + '|' + ov;
+    parts.push(pt);
+  }
+  if (!parts.every(p => piecePlaceable(p, md))) return it._ovp = fail;
+  const warn = `${it.name}: ${fmtCm(W)} × ${fmtCm(H)} cm brandaya sığmadı → ${parts.length} panele bölündü (${nxP}×${nyP}, panel ${fmtCm(parts[0].geom.wMm - 2 * off)} × ${fmtCm(parts[0].geom.hMm - 2 * off)} cm, bindirme ${fmtCm(ov)} cm).`;
+  return it._ovp = { key, parts, warn };
+}
 function panelize(it, g, md, warns) {
   if (fitsNest(it, g, md)) return [it];
+  if (S.branda && S.brOverlap > 0 && g.cut && g.cut.length) {
+    const op = overlapPanels(it, g, md);
+    if (op.parts) { warns.unshift(op.warn); return op.parts; }
+    warns.unshift(`${it.name}: kesim dikdörtgen değil, bindirme payı uygulanmadı (bindirmesiz bölünür).`);
+  }
   if (g.cut && g.cut.length) {
     const ctr = contourSplit(it, g, md);
     if (ctr.parts && ctr.parts[0] !== it) { for (const w of ctr.warns) warns.unshift(w); return ctr.parts; }
@@ -1796,6 +1841,7 @@ async function runFx(token, t) {
 function renderArtik() {
   const box = $('#artikBox'); if (!box) return;
   if (S.fx) { ['#artikBox', '#rollBox', '#subBox'].forEach(q => $(q).classList.add('hidden')); return; }
+  if (S.branda) { box.classList.add('hidden'); $('#subBox').classList.add('hidden'); $('#rollBox').classList.remove('hidden'); return; } // brandada foreks parça ve zemin yok
   box.classList.remove('hidden');
   const on = !!(layout && layout.artik); $('#rollBox').classList.toggle('hidden', on); $('#subBox').classList.toggle('hidden', on); $('#artikTbl').classList.toggle('hidden', !artik.length);
   const tb = $('#artikRows'); const act = document.activeElement; const focus = act && act.dataset && act.dataset.ar ? act.dataset.ar : null;
@@ -1848,7 +1894,7 @@ async function runNest() {
   await sleep(10);
   const t = performance.now();
   if (S.fx) return runFx(token, t);
-  const artikWarns = []; if (artik.length && platesFromStock(artikWarns).length) return runArtik(token, t); // uygun parça varsa artık foreks, yoksa standart
+  const artikWarns = []; if (!S.branda && artik.length && platesFromStock(artikWarns).length) return runArtik(token, t); // uygun parça varsa artık foreks, yoksa standart
   const widths = curMat()[2];
   const runs = [];
   let fixedRes = null, step = 0; const totalSteps = widths.length + 3;
@@ -1963,7 +2009,7 @@ function sceneOf(sh) {
   const md = layout.md, roll = (sh.rollCm || md.rollCm) * 10, pad = 0; // folyo boyu = baskı boyu (kullanılan folyo)
   if (sh.fx) return { W: sh.W, L: fxUsedL(sh), roll: 0, pad, foreks: false, fx: 0, px: 0, py: 0, sh, fxp: true };
   if (sh.plate) return { W: roll, L: sh.L, roll, pad, foreks: false, fx: 0, px: S.pay / 2, py: 0, sh, plate: sh.plate };
-  const foreks = S.substrate === 'foreks' || S.duplex;
+  const foreks = !S.branda && (S.substrate === 'foreks' || S.duplex);
   const W = Math.max(roll, foreks ? 1560 : 0) + (foreks ? 0 : 0), L = sh.L + 2 * pad;
   const fx = 0, px = fx + S.pay / 2; // baskı alanı folyonun sol makine payından başlar (sol üst hizalı)
   return { W, L, roll, pad, foreks, fx, px: Math.max(fx + S.pay / 2, px), py: pad, sh };
@@ -1985,9 +2031,9 @@ function drawScene(c, sc, k, dpr) {
   const fm2 = sc.roll * sc.sh.L / 1e6;
   if (sc.plate) { // artık modunda: folyo etiketi sağdaki boş folyo şeridinde dikey
     c.save(); c.translate((sc.fx + sc.roll) * k - 8 * dpr, 12 * dpr); c.rotate(Math.PI / 2); c.textAlign = 'left';
-    c.fillText(`FOLYO ${fmtCm(sc.roll)} × ${fmtCm(sc.sh.L)} cm = ${fm2.toLocaleString('tr-TR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} m²`, 0, 0); c.restore();
+    c.fillText(`${S.branda ? 'BRANDA' : 'FOLYO'} ${fmtCm(sc.roll)} × ${fmtCm(sc.sh.L)} cm = ${fm2.toLocaleString('tr-TR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} m²`, 0, 0); c.restore();
   } else
-  c.textAlign = 'right'; if (!sc.plate) c.fillText(`FOLYO ${fmtCm(sc.roll)} × ${fmtCm(sc.sh.L)} cm = ${fm2.toLocaleString('tr-TR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} m²`, (sc.fx + sc.roll) * k - 8 * dpr, 16 * dpr); c.textAlign = 'left';
+  c.textAlign = 'right'; if (!sc.plate) c.fillText(`${S.branda ? 'BRANDA' : 'FOLYO'} ${fmtCm(sc.roll)} × ${fmtCm(sc.sh.L)} cm = ${fm2.toLocaleString('tr-TR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} m²`, (sc.fx + sc.roll) * k - 8 * dpr, 16 * dpr); c.textAlign = 'left';
   // baskı alanı gölgesi
   c.fillStyle = '#fff'; c.fillRect(sc.px * k, sc.py * k, sc.sh.W * k, sc.sh.L * k);
   if (sc.plate) { // artık foreks parçası = baskı sayfası
@@ -2079,12 +2125,12 @@ function renderStats() {
   const faces = S.duplex ? 2 : 1; A *= faces; a2 *= faces;
   const F = roll * Ltot * faces, f2 = sh ? roll * sh.L * faces : 1, pc = v => (v * 100).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + '%', m2 = v => (v / 1e6).toLocaleString('tr-TR', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' m²';
   const st = [
-    ['Kullanılan folyo', `${faces > 1 ? '2 yüz × ' : ''}${fmtCm(roll)} × ${fmtCm(Ltot)} cm = ${m2(F)}`],
-    ['Folyo doluluğu', pc(A / F)],
+    [`Kullanılan ${medN()}`, `${faces > 1 ? '2 yüz × ' : ''}${fmtCm(roll)} × ${fmtCm(Ltot)} cm = ${m2(F)}`],
+    [`${medT()} doluluğu`, pc(A / F)],
     ['Net iş alanı', m2(A)],
     ['Fire', m2(F - A)],
     ['Sayfa', `${layout.sheets.length}${prints > layout.sheets.length ? ` · ${prints} baskı` : ''}${layout.sheets.length > 1 ? ` · bu sayfa ${pc(a2 / f2)}` : ''}`],
-    ['Toplam folyo boyu', fmtCm(Ltot) + ' cm'],
+    [`Toplam ${medN()} boyu`, fmtCm(Ltot) + ' cm'],
     ['Yerleşen', n + ' adet'],
     ['Baskı alanı', `${fmtCm(sh.W)} × ${fmtCm(sh.L)} cm${sh.copies > 1 ? ` × ${sh.copies} kopya` : ''}`],
   ];
@@ -2117,7 +2163,7 @@ function renderStats() {
       ['Yerleşen', n + ' adet'],
       ['Kalan parça', `${layout.free} / ${layout.plateCount}`]);
   }
-  for (const [k, v] of st) { const d = document.createElement('div'); d.className = 'stat' + (/^Kullanılan (folyo|foreks|alüminyum)/.test(k) || k === 'Bu plakada kullanılan' || k === 'Bu plakadan kalan' ? ' wide' : ''); d.innerHTML = `<span>${k}</span><b>${v}</b>`; el.appendChild(d); }
+  for (const [k, v] of st) { const d = document.createElement('div'); d.className = 'stat' + (/^Kullanılan (folyo|branda|foreks|alüminyum)/.test(k) || k === 'Bu plakada kullanılan' || k === 'Bu plakadan kalan' ? ' wide' : ''); d.innerHTML = `<span>${k}</span><b>${v}</b>`; el.appendChild(d); }
   const _ws = shownWarns();
   for (const x of _ws.list) { const d = document.createElement('div'); d.textContent = x; w.appendChild(d); }
   if (_ws.more) { const d = document.createElement('div'); d.textContent = `+${_ws.more} uyarı daha`; w.appendChild(d); }
@@ -2310,7 +2356,7 @@ function buildCsv() {
   const rows = [['REV', 'Sayfa', 'Kopya', 'Sayfa eni mm', 'Sayfa boyu mm', 'Is', 'Dosya', 'PDF sayfa', 'X mm', 'Y mm', 'Donus', 'En mm', 'Boy mm', 'Olcek %', 'Kesim', 'Taban', 'Ek yeri']];
   layout.sheets.forEach((s, si) => s.pl.forEach(p => {
     const [w, h] = rotDims(p.it.geom, p.rot);
-    rows.push([layout.rev || '', si + 1, s.copies || 1, s.W.toFixed(1), s.L.toFixed(1), p.it.name, p.it.file.name, p.it.pageIndex + 1, p.X.toFixed(2), p.Y.toFixed(2), p.rot, w.toFixed(2), h.toFixed(2), p.it.scale, p.it.geom.mode === 'shape' ? 'sekil' : 'dikdortgen', s.fx ? (S.alu ? `aluminyum plaka ${fmtCm(s.W)}x${fmtCm(s.L)} cm ${fmtThk(S.aluThk)} mm ${ALU_NAME[S.aluMethod]}` : `foreks plaka ${fmtCm(s.W)}x${fmtCm(s.L)} cm`) : s.plate ? `foreks parca ${fmtCm(s.W)}x${fmtCm(s.L)} cm` : `folyo ${layout.md.rollCm} cm`, p.it.ekYeri || '']);
+    rows.push([layout.rev || '', si + 1, s.copies || 1, s.W.toFixed(1), s.L.toFixed(1), p.it.name, p.it.file.name, p.it.pageIndex + 1, p.X.toFixed(2), p.Y.toFixed(2), p.rot, w.toFixed(2), h.toFixed(2), p.it.scale, p.it.geom.mode === 'shape' ? 'sekil' : 'dikdortgen', s.fx ? (S.alu ? `aluminyum plaka ${fmtCm(s.W)}x${fmtCm(s.L)} cm ${fmtThk(S.aluThk)} mm ${ALU_NAME[S.aluMethod]}` : `foreks plaka ${fmtCm(s.W)}x${fmtCm(s.L)} cm`) : s.plate ? `foreks parca ${fmtCm(s.W)}x${fmtCm(s.L)} cm` : `${medN()} ${layout.md.rollCm} cm`, p.it.ekYeri || '']);
   }));
   return '﻿' + rows.map(r => r.map(v => /[;"\n,]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(';')).join('\r\n');
 }
@@ -2621,18 +2667,22 @@ function syncFx() {
     $('#aluGapNote').textContent = `${ALU_NAME[S.aluMethod]} için en az ${ALU_MIN[S.aluMethod]} mm; kenar payı ${S.fxEdge} mm`;
     $('#fxNote').textContent = 'Plaka ölçüsünü listeden seç veya En/Boy alanlarına yaz. Kenar payı foreks ve folyo ile aynıdır (kesim çizgisinden ölçülür); kesimler arası boşluk yönteme göre en az değerin altına inmez. Register ve baskı yoktur.';
   } else $('#fxNote').textContent = 'Standart plaka 156 × 305 cm; farklı plaka için ölçüyü değiştir. Parçalar arası 10 mm, plaka kenarından 10 mm pay (kesim çizgisinden ölçülür). Gereken plaka adedi ve m² otomatik hesaplanır. Register ve baskı yoktur.';
-  $$('#fxSel button').forEach(b => b.classList.toggle('on', b.dataset.f === (S.fx ? (S.alu ? '2' : '1') : '0')));
-  $('#fxBox').classList.toggle('hidden', !S.fx); $('#dupBox').classList.toggle('hidden', !!S.fx);
+  $$('#fxSel button').forEach(b => b.classList.toggle('on', b.dataset.f === (S.fx ? (S.alu ? '2' : '1') : S.branda ? '3' : '0')));
+  $('#fxBox').classList.toggle('hidden', !S.fx); $('#dupBox').classList.toggle('hidden', !!S.fx || !!S.branda);
+  $('#lgMed').textContent = medT();
+  $('#brBox').classList.toggle('hidden', !S.branda); $('#brOv').value = S.brOverlap;
+  $('#rollLbl').textContent = S.branda ? 'Branda · rulo eni sistem tarafından seçilir (200 / 250 / 320 cm)' : 'Folyo baskı arkası gri · rulo eni sistem tarafından seçilir';
   $('#fxW').value = S.fxW; $('#fxL').value = S.fxL;
   $('#dlPrint').classList.toggle('hidden', !!S.fx); if (S.fx) $('#dlBack').classList.add('hidden');
   $('#dlCut').textContent = S.fx ? `${matT()} kesim PDF indir ↓` : 'Kesim PDF indir ↓'; $('#dlCut').classList.toggle('pri', !!S.fx);
   const vb = $$('#segView button'); vb[0].textContent = S.fx ? 'Görsel' : 'Baskı'; vb[2].textContent = S.fx ? 'Kesim' : 'Kesim + register';
-  $('#ayarlar h2').lastChild.textContent = S.fx ? `${matT()} ve üretim kuralları` : 'Folyo ve üretim kuralları';
-  $('#ayarlar .sub').textContent = S.fx ? `Baskısız ${matN()} kesim: parçalar plakaya en az plaka harcanacak şekilde dizilir.` : 'Her iş folyoya basılır. Rulo eni otomatik seçilir; kurallar atölye standardıdır, ayar gerektirmez.';
-  $('#ayarlar .rules').classList.toggle('hidden', !!S.fx);
+  $('#ayarlar h2').lastChild.textContent = S.fx ? `${matT()} ve üretim kuralları` : `${medT()} ve üretim kuralları`;
+  $('#ayarlar .sub').textContent = S.fx ? `Baskısız ${matN()} kesim: parçalar plakaya en az plaka harcanacak şekilde dizilir.` : S.branda ? 'Branda baskı: rulo eni 200 / 250 / 320 cm arasından otomatik seçilir. Makine payı, kenar payı, sayfa boyu, register ve kesim kuralları folyo baskı ile aynıdır; ruloya sığmayan iş bindirme paylı panellere bölünür.' : 'Her iş folyoya basılır. Rulo eni otomatik seçilir; kurallar atölye standardıdır, ayar gerektirmez.';
+  $('#ayarlar .rules').classList.toggle('hidden', !!S.fx || !!S.branda);
   renderArtik(); renderMedia();
 }
-$$('#fxSel button').forEach(b => b.onclick = () => { const was = S.alu, f = b.dataset.f; S.fx = f !== '0'; S.alu = f === '2'; if (S.fx && S.alu !== was) { [S.fxW, S.fxL] = S.alu ? ALU_PLATES[0] : [156, 305]; } if (S.fx && S.duplex) { S.duplex = false; syncDup(); } syncFx(); if (!S.fx) syncDup(); renderItems(); scheduleNest(100); });
+$$('#fxSel button').forEach(b => b.onclick = () => { const was = S.alu, f = b.dataset.f; S.fx = f === '1' || f === '2'; S.alu = f === '2'; S.branda = f === '3'; if (S.branda && S.duplex) { S.duplex = false; syncDup(); } if (S.fx && S.alu !== was) { [S.fxW, S.fxL] = S.alu ? ALU_PLATES[0] : [156, 305]; } if (S.fx && S.duplex) { S.duplex = false; syncDup(); } syncFx(); if (!S.fx) syncDup(); renderItems(); scheduleNest(100); });
+$('#brOv').onchange = e => { S.brOverlap = Math.max(0, +e.target.value || 0); syncFx(); scheduleNest(100); };
 $('#splitParts').onchange = e => { S.splitParts = e.target.checked; renderMedia(); scheduleNest(100); };
 $$('#aluThk button').forEach(b => b.onclick = () => { S.aluThk = +b.dataset.t; syncFx(); renderMedia(); renderStats(); });
 $$('#aluMethod button').forEach(b => b.onclick = () => { const was = ALU_MIN[S.aluMethod]; S.aluMethod = b.dataset.m; if (S.aluGap <= was) S.aluGap = ALU_MIN[S.aluMethod]; syncFx(); scheduleNest(100); });
